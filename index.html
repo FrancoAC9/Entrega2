@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Simulador de Transporte</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #f4f4f4;
+        padding: 20px;
+      }
+      .container {
+        background: white;
+        padding: 20px;
+        max-width: 500px;
+        margin: auto;
+        border-radius: 10px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      }
+      h2 {
+        text-align: center;
+      }
+      label {
+        display: block;
+        margin-top: 10px;
+        font-weight: bold;
+      }
+      select,
+      input,
+      button {
+        width: 100%;
+        padding: 10px;
+        margin-top: 5px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+      }
+      button {
+        background: #007bff;
+        color: white;
+        cursor: pointer;
+        margin-top: 15px;
+      }
+      button:hover {
+        background: #0056b3;
+      }
+      .resultado {
+        margin-top: 20px;
+        padding: 15px;
+        border-radius: 5px;
+        font-weight: bold;
+        text-align: center;
+        background: #e9ecef;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h2>Simulador de Transporte</h2>
+      <form id="formCotizacion">
+        <label for="origen">Ciudad de origen:</label>
+        <select id="origen" required>
+          <option value="">Seleccione...</option>
+          <option value="rosario">Rosario</option>
+          <option value="buenos aires">Buenos Aires</option>
+          <option value="cordoba">Córdoba</option>
+        </select>
+
+        <label for="destino">Ciudad de destino:</label>
+        <select id="destino" required>
+          <option value="">Seleccione...</option>
+          <option value="rosario">Rosario</option>
+          <option value="buenos aires">Buenos Aires</option>
+          <option value="cordoba">Córdoba</option>
+        </select>
+
+        <label for="peso">Peso (kg):</label>
+        <input type="number" id="peso" min="1" max="1000" required />
+
+        <button type="submit">Calcular</button>
+      </form>
+
+      <div id="resultado" class="resultado"></div>
+    </div>
+
+    <script>
+      // Tarifas
+      const tarifasPesoRosBsAs = [
+        { limite: 100, tarifa: 10000 },
+        { limite: 150, tarifa: 8500 },
+        { limite: 200, tarifa: 7000 },
+        { limite: 250, tarifa: 6500 },
+        { limite: 300, tarifa: 6000 },
+        { limite: 350, tarifa: 5500 },
+        { limite: 400, tarifa: 5000 },
+        { limite: 450, tarifa: 4500 },
+        { limite: 500, tarifa: 4000 },
+        { limite: 550, tarifa: 3500 },
+        { limite: 600, tarifa: 3000 },
+        { limite: 650, tarifa: 2500 },
+        { limite: 700, tarifa: 2000 },
+        { limite: 750, tarifa: 1500 },
+        { limite: 800, tarifa: 1000 },
+        { limite: 850, tarifa: 900 },
+        { limite: 900, tarifa: 800 },
+        { limite: 950, tarifa: 700 },
+        { limite: 1000, tarifa: 600 },
+      ];
+      const tarifasPesoRosCba = [
+        { limite: 100, tarifa: 12000 },
+        { limite: 150, tarifa: 10000 },
+        { limite: 200, tarifa: 8500 },
+        { limite: 250, tarifa: 8000 },
+        { limite: 300, tarifa: 7500 },
+        { limite: 350, tarifa: 7000 },
+        { limite: 400, tarifa: 6500 },
+        { limite: 450, tarifa: 6000 },
+        { limite: 500, tarifa: 5500 },
+        { limite: 550, tarifa: 5000 },
+        { limite: 600, tarifa: 4500 },
+        { limite: 650, tarifa: 4000 },
+        { limite: 700, tarifa: 3500 },
+        { limite: 750, tarifa: 3000 },
+        { limite: 800, tarifa: 2500 },
+        { limite: 850, tarifa: 2000 },
+        { limite: 900, tarifa: 1500 },
+        { limite: 950, tarifa: 1000 },
+        { limite: 1000, tarifa: 800 },
+      ];
+      const tarifasPesoBsAsCba = [
+        { limite: 100, tarifa: 15000 },
+        { limite: 150, tarifa: 12000 },
+        { limite: 200, tarifa: 10000 },
+        { limite: 250, tarifa: 9000 },
+        { limite: 300, tarifa: 8500 },
+        { limite: 350, tarifa: 8000 },
+        { limite: 400, tarifa: 7500 },
+        { limite: 450, tarifa: 7000 },
+        { limite: 500, tarifa: 6500 },
+        { limite: 550, tarifa: 6000 },
+        { limite: 600, tarifa: 5500 },
+        { limite: 650, tarifa: 5000 },
+        { limite: 700, tarifa: 4500 },
+        { limite: 750, tarifa: 4000 },
+        { limite: 800, tarifa: 3500 },
+        { limite: 850, tarifa: 3000 },
+        { limite: 900, tarifa: 2500 },
+        { limite: 950, tarifa: 2000 },
+        { limite: 1000, tarifa: 1500 },
+      ];
+
+      // Costos base
+      let costoBaseRosBsAs = 2000;
+      let costoBaseRosCba = 3000;
+      let costoBaseBsAsCba = 5000;
+
+      // Función de cotización
+      function cotizarTransporte(origen, destino, peso) {
+        let costoTotal = 0;
+
+        if (
+          (origen === "rosario" && destino === "buenos aires") ||
+          (origen === "buenos aires" && destino === "rosario")
+        ) {
+          let tarifa = tarifasPesoRosBsAs.find((t) => peso <= t.limite);
+          if (!tarifa)
+            return "El peso excede el límite máximo de 1000 kg para esta ruta.";
+          costoTotal = costoBaseRosBsAs + tarifa.tarifa;
+        } else if (
+          (origen === "rosario" && destino === "cordoba") ||
+          (origen === "cordoba" && destino === "rosario")
+        ) {
+          let tarifa = tarifasPesoRosCba.find((t) => peso <= t.limite);
+          if (!tarifa)
+            return "El peso excede el límite máximo de 1000 kg para esta ruta.";
+          costoTotal = costoBaseRosCba + tarifa.tarifa;
+        } else if (
+          (origen === "buenos aires" && destino === "cordoba") ||
+          (origen === "cordoba" && destino === "buenos aires")
+        ) {
+          let tarifa = tarifasPesoBsAsCba.find((t) => peso <= t.limite);
+          if (!tarifa)
+            return "El peso excede el límite máximo de 1000 kg para esta ruta.";
+          costoTotal = costoBaseBsAsCba + tarifa.tarifa;
+        } else {
+          return "Ruta no válida";
+        }
+
+        return `El costo total del transporte es: $${costoTotal}`;
+      }
+
+      // Manejo del formulario
+      document
+        .getElementById("formCotizacion")
+        .addEventListener("submit", function (e) {
+          e.preventDefault();
+          const origen = document.getElementById("origen").value;
+          const destino = document.getElementById("destino").value;
+          const peso = parseFloat(document.getElementById("peso").value);
+
+          const resultado = cotizarTransporte(origen, destino, peso);
+          document.getElementById("resultado").textContent = resultado;
+        });
+    </script>
+  </body>
+</html>

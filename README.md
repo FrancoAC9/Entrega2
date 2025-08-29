@@ -1,0 +1,1 @@
+Para este nuevo trabajo practico, se optimiza la logica del codigo utilizado en la primera entrega (Entrega1) y el simulador de transporte deja de ser un codigo ejecutable solo en consola, y pasa a ser ejecutable en HTML. Incluye datos almacenados en el Local Storage.

@@ -100,3 +100,14 @@ function cotizarTransporte(origen, destino, peso) {
     return "Ruta no válida";
   }
 }
+
+let transporteData = {
+  rosBsAs: tarifasPesoRosBsAs,
+  rosCba: tarifasPesoRosCba,
+  bsAsCba: tarifasPesoBsAsCba,
+};
+
+let transporteDataJSON = JSON.stringify(transporteData);
+console.log(transporteDataJSON);
+
+localStorage.setItem("transporteData", JSON.stringify(transporteData));

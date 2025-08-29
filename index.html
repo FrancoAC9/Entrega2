@@ -2,88 +2,31 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <title>Simulador de Transporte</title>
-    <style>
-      body {
-        font-family: Arial, sans-serif;
-        background: #f4f4f4;
-        padding: 20px;
-      }
-      .container {
-        background: white;
-        padding: 20px;
-        max-width: 500px;
-        margin: auto;
-        border-radius: 10px;
-        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-      }
-      h2 {
-        text-align: center;
-      }
-      label {
-        display: block;
-        margin-top: 10px;
-        font-weight: bold;
-      }
-      select,
-      input,
-      button {
-        width: 100%;
-        padding: 10px;
-        margin-top: 5px;
-        border: 1px solid #ccc;
-        border-radius: 5px;
-      }
-      button {
-        background: #007bff;
-        color: white;
-        cursor: pointer;
-        margin-top: 15px;
-      }
-      button:hover {
-        background: #0056b3;
-      }
-      .resultado {
-        margin-top: 20px;
-        padding: 15px;
-        border-radius: 5px;
-        font-weight: bold;
-        text-align: center;
-        background: #e9ecef;
-      }
-    </style>
+    <title>Simulador Transporte</title>
   </head>
   <body>
-    <div class="container">
-      <h2>Simulador de Transporte</h2>
-      <form id="formCotizacion">
-        <label for="origen">Ciudad de origen:</label>
-        <select id="origen" required>
-          <option value="">Seleccione...</option>
-          <option value="rosario">Rosario</option>
-          <option value="buenos aires">Buenos Aires</option>
-          <option value="cordoba">Córdoba</option>
-        </select>
+    <h2>Simulador de Transporte</h2>
 
-        <label for="destino">Ciudad de destino:</label>
-        <select id="destino" required>
-          <option value="">Seleccione...</option>
-          <option value="rosario">Rosario</option>
-          <option value="buenos aires">Buenos Aires</option>
-          <option value="cordoba">Córdoba</option>
-        </select>
+    <label>Origen:</label>
+    <input type="text" id="origen" placeholder="Ej: rosario" /><br /><br />
 
-        <label for="peso">Peso (kg):</label>
-        <input type="number" id="peso" min="1" max="1000" required />
+    <label>Destino:</label>
+    <input
+      type="text"
+      id="destino"
+      placeholder="Ej: buenos aires"
+    /><br /><br />
 
-        <button type="submit">Calcular</button>
-      </form>
+    <label>Peso (kg):</label>
+    <input type="number" id="peso" /><br /><br />
 
-      <div id="resultado" class="resultado"></div>
-    </div>
+    <button onclick="calcular()">Calcular Costo</button>
+
+    <h3>Resultado:</h3>
+    <p id="resultado"></p>
+    <link rel="stylesheet" href="./style.css" />
 
     <script>
-      // Tarifas
       const tarifasPesoRosBsAs = [
         { limite: 100, tarifa: 10000 },
         { limite: 150, tarifa: 8500 },
@@ -105,6 +48,7 @@
         { limite: 950, tarifa: 700 },
         { limite: 1000, tarifa: 600 },
       ];
+
       const tarifasPesoRosCba = [
         { limite: 100, tarifa: 12000 },
         { limite: 150, tarifa: 10000 },
@@ -126,6 +70,7 @@
         { limite: 950, tarifa: 1000 },
         { limite: 1000, tarifa: 800 },
       ];
+
       const tarifasPesoBsAsCba = [
         { limite: 100, tarifa: 15000 },
         { limite: 150, tarifa: 12000 },
@@ -148,58 +93,64 @@
         { limite: 1000, tarifa: 1500 },
       ];
 
-      // Costos base
       let costoBaseRosBsAs = 2000;
       let costoBaseRosCba = 3000;
       let costoBaseBsAsCba = 5000;
 
-      // Función de cotización
       function cotizarTransporte(origen, destino, peso) {
-        let costoTotal = 0;
+        origen = origen.trim().toLowerCase();
+        destino = destino.trim().toLowerCase();
+
+        let tarifas = null;
+        let costoBase = 0;
 
         if (
           (origen === "rosario" && destino === "buenos aires") ||
           (origen === "buenos aires" && destino === "rosario")
         ) {
-          let tarifa = tarifasPesoRosBsAs.find((t) => peso <= t.limite);
-          if (!tarifa)
-            return "El peso excede el límite máximo de 1000 kg para esta ruta.";
-          costoTotal = costoBaseRosBsAs + tarifa.tarifa;
+          tarifas = tarifasPesoRosBsAs;
+          costoBase = costoBaseRosBsAs;
         } else if (
           (origen === "rosario" && destino === "cordoba") ||
           (origen === "cordoba" && destino === "rosario")
         ) {
-          let tarifa = tarifasPesoRosCba.find((t) => peso <= t.limite);
-          if (!tarifa)
-            return "El peso excede el límite máximo de 1000 kg para esta ruta.";
-          costoTotal = costoBaseRosCba + tarifa.tarifa;
+          tarifas = tarifasPesoRosCba;
+          costoBase = costoBaseRosCba;
         } else if (
           (origen === "buenos aires" && destino === "cordoba") ||
           (origen === "cordoba" && destino === "buenos aires")
         ) {
-          let tarifa = tarifasPesoBsAsCba.find((t) => peso <= t.limite);
-          if (!tarifa)
-            return "El peso excede el límite máximo de 1000 kg para esta ruta.";
-          costoTotal = costoBaseBsAsCba + tarifa.tarifa;
+          tarifas = tarifasPesoBsAsCba;
+          costoBase = costoBaseBsAsCba;
         } else {
-          return "Ruta no válida";
+          return "Ruta no válida.";
         }
 
-        return `El costo total del transporte es: $${costoTotal}`;
+        let tarifa = tarifas.find((t) => peso <= t.limite);
+        if (!tarifa) return "El peso excede el límite de 1000 kg.";
+
+        return costoBase + tarifa.tarifa;
       }
 
-      // Manejo del formulario
-      document
-        .getElementById("formCotizacion")
-        .addEventListener("submit", function (e) {
-          e.preventDefault();
-          const origen = document.getElementById("origen").value;
-          const destino = document.getElementById("destino").value;
-          const peso = parseFloat(document.getElementById("peso").value);
+      function calcular() {
+        let origen = document.getElementById("origen").value;
+        let destino = document.getElementById("destino").value;
+        let peso = parseFloat(document.getElementById("peso").value);
 
-          const resultado = cotizarTransporte(origen, destino, peso);
-          document.getElementById("resultado").textContent = resultado;
-        });
+        let costo = cotizarTransporte(origen, destino, peso);
+        document.getElementById("resultado").textContent =
+          typeof costo === "number" ? `El costo total es: $${costo}` : costo;
+      }
+      let transporteData = {
+        rosBsAs: tarifasPesoRosBsAs,
+        rosCba: tarifasPesoRosCba,
+        bsAsCba: tarifasPesoBsAsCba,
+      };
+
+      let transporteDataJSON = JSON.stringify(transporteData);
+      console.log(transporteDataJSON);
+
+      localStorage.setItem("transporteData", JSON.stringify(transporteData));
     </script>
   </body>
 </html>
